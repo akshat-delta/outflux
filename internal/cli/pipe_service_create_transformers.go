@@ -5,6 +5,7 @@ import (
 
 	influx "github.com/influxdata/influxdb/client/v2"
 	"github.com/timescale/outflux/internal/transformation"
+	"github.com/timescale/outflux/internal/transformation/columnmapper"
 )
 
 const (
@@ -33,6 +34,13 @@ func (p *pipeService) createTransformers(pipeID string, infConn influx.Client, m
 			return nil, err
 		}
 		transformers = append(transformers, fieldsTransformer)
+	}
+
+	// Add column mapper transformer if any mapping options are configured
+	if conf.OutputTable != "" || len(conf.ColumnMappings) > 0 || len(conf.StripTagPrefixes) > 0 {
+		id := fmt.Sprintf(transformerIDTemplate, pipeID, "columnMapper")
+		mapper := columnmapper.NewTransformer(id, conf.OutputTable, conf.ColumnMappings, conf.StripTagPrefixes)
+		transformers = append(transformers, mapper)
 	}
 
 	return transformers, nil

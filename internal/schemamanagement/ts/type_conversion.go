@@ -9,7 +9,7 @@ import (
 func pgTypeToIdrf(pgType string) idrf.DataType {
 	lowerCaseType := strings.ToLower(pgType)
 	switch lowerCaseType {
-	case "text":
+	case "text", "character varying":
 		return idrf.IDRFString
 	case "timestamp with time zone":
 		return idrf.IDRFTimestamptz

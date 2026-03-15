@@ -3,6 +3,7 @@ package flagparsers
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/spf13/pflag"
 	"github.com/timescale/outflux/internal/cli"
@@ -81,6 +82,17 @@ func FlagsToMigrateConfig(flags *pflag.FlagSet, args []string) (*cli.ConnectionC
 	rp, _ := flags.GetString(RetentionPolicyFlag)
 	intToFloat, _ := flags.GetBool(MultishardIntFloatCast)
 	chunkTimeInterval, _ := flags.GetString(ChunkTimeIntervalFlag)
+	outputTable, _ := flags.GetString(OutputTableFlag)
+	columnMappingStr, _ := flags.GetString(ColumnMappingFlag)
+	columnMappings, err := parseKeyValuePairs(columnMappingStr)
+	if err != nil {
+		return nil, nil, fmt.Errorf("invalid value for '%s': %v", ColumnMappingFlag, err)
+	}
+	stripTagPrefixStr, _ := flags.GetString(StripTagPrefixFlag)
+	stripTagPrefixes, err := parseKeyValuePairs(stripTagPrefixStr)
+	if err != nil {
+		return nil, nil, fmt.Errorf("invalid value for '%s': %v", StripTagPrefixFlag, err)
+	}
 	migrateArgs := &cli.MigrationConfig{
 		RetentionPolicy:                      rp,
 		OutputSchemaStrategy:                 strategy,
@@ -101,7 +113,30 @@ func FlagsToMigrateConfig(flags *pflag.FlagSet, args []string) (*cli.ConnectionC
 		FieldsCol:                            fieldsColumn,
 		OnConflictConvertIntToFloat:          intToFloat,
 		ChunkTimeInterval:                    chunkTimeInterval,
+		OutputTable:                          outputTable,
+		ColumnMappings:                       columnMappings,
+		StripTagPrefixes:                     stripTagPrefixes,
 	}
 
 	return connectionArgs, migrateArgs, nil
+}
+
+// parseKeyValuePairs parses a comma-separated list of key=value pairs into a map.
+// Returns nil map for empty input.
+func parseKeyValuePairs(input string) (map[string]string, error) {
+	if input == "" {
+		return nil, nil
+	}
+
+	result := make(map[string]string)
+	pairs := strings.Split(input, ",")
+	for _, pair := range pairs {
+		parts := strings.SplitN(pair, "=", 2)
+		if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+			return nil, fmt.Errorf("invalid key=value pair: '%s'", pair)
+		}
+		result[strings.TrimSpace(parts[0])] = strings.TrimSpace(parts[1])
+	}
+
+	return result, nil
 }

@@ -27,4 +27,7 @@ type MigrationConfig struct {
 	FieldsCol                            string
 	OnConflictConvertIntToFloat          bool
 	ChunkTimeInterval                    string
+	OutputTable                          string
+	ColumnMappings                       map[string]string
+	StripTagPrefixes                     map[string]string
 }

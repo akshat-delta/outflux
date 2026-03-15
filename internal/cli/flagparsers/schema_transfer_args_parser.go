@@ -41,6 +41,17 @@ func FlagsToSchemaTransferConfig(flags *pflag.FlagSet, args []string) (*cli.Conn
 	outputSchema, _ := flags.GetString(OutputSchemaFlag)
 	intToFloat, _ := flags.GetBool(MultishardIntFloatCast)
 	chunkTimeInterval, _ := flags.GetString(ChunkTimeIntervalFlag)
+	outputTable, _ := flags.GetString(OutputTableFlag)
+	columnMappingStr, _ := flags.GetString(ColumnMappingFlag)
+	columnMappings, err := parseKeyValuePairs(columnMappingStr)
+	if err != nil {
+		return nil, nil, fmt.Errorf("invalid value for '%s': %v", ColumnMappingFlag, err)
+	}
+	stripTagPrefixStr, _ := flags.GetString(StripTagPrefixFlag)
+	stripTagPrefixes, err := parseKeyValuePairs(stripTagPrefixStr)
+	if err != nil {
+		return nil, nil, fmt.Errorf("invalid value for '%s': %v", StripTagPrefixFlag, err)
+	}
 	return connectionArgs, &cli.MigrationConfig{
 		RetentionPolicy:             retentionPolicy,
 		OutputSchema:                outputSchema,
@@ -54,5 +65,8 @@ func FlagsToSchemaTransferConfig(flags *pflag.FlagSet, args []string) (*cli.Conn
 		FieldsCol:                   fieldsColumn,
 		OnConflictConvertIntToFloat: intToFloat,
 		ChunkTimeInterval:           chunkTimeInterval,
+		OutputTable:                 outputTable,
+		ColumnMappings:              columnMappings,
+		StripTagPrefixes:            stripTagPrefixes,
 	}, nil
 }

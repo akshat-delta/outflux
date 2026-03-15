@@ -56,6 +56,9 @@ func initMigrateCmd() *cobra.Command {
 	migrateCmd.PersistentFlags().String(flagparsers.OutputSchemaFlag, flagparsers.DefaultOutputSchema, "The schema of the output database that the data will be inserted into")
 	migrateCmd.PersistentFlags().Bool(flagparsers.MultishardIntFloatCast, flagparsers.DefaultMultishardIntFloatCast, "If a field is Int64 in one shard, and Float64 in another, with this flag it will be cast to Float64 despite possible data loss")
 	migrateCmd.PersistentFlags().String(flagparsers.ChunkTimeIntervalFlag, flagparsers.DefaultChunkTimeInterval, "chunk_time_interval of the hypertables created by Outflux")
+	migrateCmd.PersistentFlags().String(flagparsers.OutputTableFlag, flagparsers.DefaultOutputTable, "Override the output table name in TimescaleDB (default: same as the InfluxDB measurement name)")
+	migrateCmd.PersistentFlags().String(flagparsers.ColumnMappingFlag, flagparsers.DefaultColumnMapping, "Comma-separated column name mappings from InfluxDB to TimescaleDB, e.g. 'time=created_at,symbol=product_symbol'")
+	migrateCmd.PersistentFlags().String(flagparsers.StripTagPrefixFlag, flagparsers.DefaultStripTagPrefix, "Comma-separated tag prefix stripping rules, e.g. 'symbol=MARK:' strips the MARK: prefix from the symbol tag values")
 
 	return migrateCmd
 }
