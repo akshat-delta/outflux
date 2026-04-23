@@ -82,6 +82,11 @@ func FlagsToMigrateConfig(flags *pflag.FlagSet, args []string) (*cli.ConnectionC
 	intToFloat, _ := flags.GetBool(MultishardIntFloatCast)
 	chunkTimeInterval, _ := flags.GetString(ChunkTimeIntervalFlag)
 	timeColumn, _ := flags.GetString(TimeColumnFlag)
+	stripPrefixSpec, _ := flags.GetString(StripPrefixFlag)
+	stripPrefix, err := ParseStripPrefix(stripPrefixSpec)
+	if err != nil {
+		return nil, nil, err
+	}
 	migrateArgs := &cli.MigrationConfig{
 		RetentionPolicy:                      rp,
 		OutputSchemaStrategy:                 strategy,
@@ -103,6 +108,7 @@ func FlagsToMigrateConfig(flags *pflag.FlagSet, args []string) (*cli.ConnectionC
 		OnConflictConvertIntToFloat:          intToFloat,
 		ChunkTimeInterval:                    chunkTimeInterval,
 		TimeColumn:                           timeColumn,
+		StripPrefix:                          stripPrefix,
 	}
 
 	return connectionArgs, migrateArgs, nil

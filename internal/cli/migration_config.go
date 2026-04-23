@@ -28,4 +28,6 @@ type MigrationConfig struct {
 	OnConflictConvertIntToFloat          bool
 	ChunkTimeInterval                    string
 	TimeColumn                           string
+	// StripPrefix maps column name -> prefix to strip off string values before writing to TimescaleDB.
+	StripPrefix map[string]string
 }

@@ -28,6 +28,7 @@ func (d *defaultExtractionConfCreator) create(pipeID, db, measure string, conf *
 		RetentionPolicy:             conf.RetentionPolicy,
 		OnConflictConvertIntToFloat: conf.OnConflictConvertIntToFloat,
 		TimeColumnName:              conf.TimeColumn,
+		StripPrefix:                 conf.StripPrefix,
 	}
 
 	ex := &config.ExtractionConfig{

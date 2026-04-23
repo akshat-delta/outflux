@@ -57,6 +57,7 @@ func initMigrateCmd() *cobra.Command {
 	migrateCmd.PersistentFlags().Bool(flagparsers.MultishardIntFloatCast, flagparsers.DefaultMultishardIntFloatCast, "If a field is Int64 in one shard, and Float64 in another, with this flag it will be cast to Float64 despite possible data loss")
 	migrateCmd.PersistentFlags().String(flagparsers.ChunkTimeIntervalFlag, flagparsers.DefaultChunkTimeInterval, "chunk_time_interval of the hypertables created by Outflux")
 	migrateCmd.PersistentFlags().String(flagparsers.TimeColumnFlag, flagparsers.DefaultTimeColumn, "Name of the time column in the target TimescaleDB table (use when it differs from 'time')")
+	migrateCmd.PersistentFlags().String(flagparsers.StripPrefixFlag, flagparsers.DefaultStripPrefix, "Strip a fixed prefix off of a column's string values before insertion. Format: col=prefix[,col2=prefix2]. Example: symbol=MARK_VOL:")
 
 	return migrateCmd
 }

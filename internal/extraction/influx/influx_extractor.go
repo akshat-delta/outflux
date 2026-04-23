@@ -70,7 +70,7 @@ func (e *Extractor) Start(errChan chan error) error {
 	log.Printf("%s: %s\n", id, query.Command)
 	log.Printf("%s:Pulling chunks with size %d\n", id, intChunkSize)
 
-	idrfConverter := idrfconversion.NewIdrfConverter(dataDef)
+	idrfConverter := idrfconversion.NewIdrfConverter(dataDef, measureConf.StripPrefix)
 	producerArgs := &producerArgs{
 		dataChannel: e.cachedElementData.DataChan,
 		errChannel:  errChan,

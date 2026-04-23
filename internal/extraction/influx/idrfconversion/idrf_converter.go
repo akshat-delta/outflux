@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/timescale/outflux/internal/idrf"
@@ -15,13 +16,24 @@ type IdrfConverter interface {
 }
 
 // NewIdrfConverter creates an instance of the IdrfConverter that converts the results
-// of an InfluxDB Query result row to IDRF
-func NewIdrfConverter(dataSet *idrf.DataSet) IdrfConverter {
-	return &defaultIdrfConverter{dataSet}
+// of an InfluxDB Query result row to IDRF. stripPrefix maps column name -> prefix that
+// should be stripped off the raw string value before conversion.
+func NewIdrfConverter(dataSet *idrf.DataSet, stripPrefix map[string]string) IdrfConverter {
+	var prefixByIdx map[int]string
+	if len(stripPrefix) > 0 {
+		prefixByIdx = make(map[int]string, len(stripPrefix))
+		for i, col := range dataSet.Columns {
+			if p, ok := stripPrefix[col.Name]; ok && p != "" {
+				prefixByIdx[i] = p
+			}
+		}
+	}
+	return &defaultIdrfConverter{dataSet: dataSet, prefixByIdx: prefixByIdx}
 }
 
 type defaultIdrfConverter struct {
-	dataSet *idrf.DataSet
+	dataSet     *idrf.DataSet
+	prefixByIdx map[int]string
 }
 
 func (conv *defaultIdrfConverter) Convert(row []interface{}) (idrf.Row, error) {
@@ -33,6 +45,11 @@ func (conv *defaultIdrfConverter) Convert(row []interface{}) (idrf.Row, error) {
 
 	converted := make([]interface{}, len(row))
 	for i, item := range row {
+		if prefix, ok := conv.prefixByIdx[i]; ok {
+			if s, isStr := item.(string); isStr {
+				item = strings.TrimPrefix(s, prefix)
+			}
+		}
 		converted[i] = convertByType(item, conv.dataSet.Columns[i].DataType)
 	}
 

@@ -21,6 +21,8 @@ type MeasureExtraction struct {
 	RetentionPolicy             string
 	OnConflictConvertIntToFloat bool
 	TimeColumnName              string
+	// StripPrefix maps column name -> prefix to strip off string values before insertion.
+	StripPrefix map[string]string
 }
 
 // ValidateMeasureExtractionConfig validates the fields

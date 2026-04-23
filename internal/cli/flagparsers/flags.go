@@ -61,4 +61,9 @@ const (
 
 	TimeColumnFlag    = "time-column"
 	DefaultTimeColumn = "time"
+
+	// StripPrefixFlag lets users strip a fixed prefix off of specific column values
+	// before they are inserted into TimescaleDB. Format: "col=prefix,col2=prefix2".
+	StripPrefixFlag    = "strip-prefix"
+	DefaultStripPrefix = ""
 )

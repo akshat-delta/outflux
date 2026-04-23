@@ -42,6 +42,11 @@ func FlagsToSchemaTransferConfig(flags *pflag.FlagSet, args []string) (*cli.Conn
 	intToFloat, _ := flags.GetBool(MultishardIntFloatCast)
 	chunkTimeInterval, _ := flags.GetString(ChunkTimeIntervalFlag)
 	timeColumn, _ := flags.GetString(TimeColumnFlag)
+	stripPrefixSpec, _ := flags.GetString(StripPrefixFlag)
+	stripPrefix, err := ParseStripPrefix(stripPrefixSpec)
+	if err != nil {
+		return nil, nil, err
+	}
 	return connectionArgs, &cli.MigrationConfig{
 		RetentionPolicy:             retentionPolicy,
 		OutputSchema:                outputSchema,
@@ -56,5 +61,6 @@ func FlagsToSchemaTransferConfig(flags *pflag.FlagSet, args []string) (*cli.Conn
 		OnConflictConvertIntToFloat: intToFloat,
 		ChunkTimeInterval:           chunkTimeInterval,
 		TimeColumn:                  timeColumn,
+		StripPrefix:                 stripPrefix,
 	}, nil
 }
