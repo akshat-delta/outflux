@@ -193,14 +193,27 @@ func (sm *TSSchemaManager) adoptExistingSchema(dataSet *idrf.DataSet, tableExist
 		colTypeByName[col.columnName] = pgTypeToIdrf(col.dataType)
 	}
 
+	filtered := make([]*idrf.Column, 0, len(dataSet.Columns))
+	var dropped []string
 	for _, col := range dataSet.Columns {
-		if tsType, ok := colTypeByName[col.Name]; ok && tsType != idrf.IDRFUnknown {
-			if col.DataType != tsType {
-				log.Printf("AdoptExisting: overriding column '%s' type from %s to %s", col.Name, col.DataType, tsType)
-				col.DataType = tsType
-			}
+		tsType, present := colTypeByName[col.Name]
+		if !present {
+			dropped = append(dropped, col.Name)
+			continue
 		}
+		if tsType != idrf.IDRFUnknown && col.DataType != tsType {
+			log.Printf("AdoptExisting: overriding column '%s' type from %s to %s", col.Name, col.DataType, tsType)
+			col.DataType = tsType
+		}
+		filtered = append(filtered, col)
 	}
+	if len(dropped) > 0 {
+		log.Printf("AdoptExisting: dropping columns not present in TimescaleDB table %s: %v", dataSet.DataSetName, dropped)
+	}
+	if _, ok := colTypeByName[dataSet.TimeColumn]; !ok {
+		return fmt.Errorf("AdoptExisting: time column '%s' not found in existing TimescaleDB table '%s'", dataSet.TimeColumn, dataSet.DataSetName)
+	}
+	dataSet.Columns = filtered
 
 	timescaleExists, err := sm.explorer.timescaleExists(sm.dbConn)
 	if err != nil {
