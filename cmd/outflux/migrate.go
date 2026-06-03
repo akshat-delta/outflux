@@ -56,6 +56,8 @@ func initMigrateCmd() *cobra.Command {
 	migrateCmd.PersistentFlags().String(flagparsers.OutputSchemaFlag, flagparsers.DefaultOutputSchema, "The schema of the output database that the data will be inserted into")
 	migrateCmd.PersistentFlags().Bool(flagparsers.MultishardIntFloatCast, flagparsers.DefaultMultishardIntFloatCast, "If a field is Int64 in one shard, and Float64 in another, with this flag it will be cast to Float64 despite possible data loss")
 	migrateCmd.PersistentFlags().String(flagparsers.ChunkTimeIntervalFlag, flagparsers.DefaultChunkTimeInterval, "chunk_time_interval of the hypertables created by Outflux")
+	migrateCmd.PersistentFlags().String(flagparsers.RenameColumnsFlag, flagparsers.DefaultRenameColumns, "Rename InfluxDB columns to match the target TimescaleDB columns. Format: 'influxCol:tsCol,influxCol2:tsCol2' (e.g. 'time:created_at,symbol:product_symbol'). Applies to tags, fields and the 'time' column")
+	migrateCmd.PersistentFlags().String(flagparsers.OutputTableFlag, flagparsers.DefaultOutputTable, "Name of the target TimescaleDB table. Defaults to the InfluxDB measurement name. Only valid when migrating a single measurement")
 
 	return migrateCmd
 }

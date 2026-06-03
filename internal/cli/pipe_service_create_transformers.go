@@ -5,6 +5,7 @@ import (
 
 	influx "github.com/influxdata/influxdb/client/v2"
 	"github.com/timescale/outflux/internal/transformation"
+	"github.com/timescale/outflux/internal/transformation/rename"
 )
 
 const (
@@ -33,6 +34,17 @@ func (p *pipeService) createTransformers(pipeID string, infConn influx.Client, m
 			return nil, err
 		}
 		transformers = append(transformers, fieldsTransformer)
+	}
+
+	// The rename transformer runs last so it remaps the final schema (after any
+	// tags/fields-as-json combination) onto the target TimescaleDB table.
+	if len(conf.ColumnRenames) > 0 || conf.OutputTableName != "" {
+		id := fmt.Sprintf(transformerIDTemplate, pipeID, "rename")
+		renameTransformer, err := rename.NewTransformer(id, conf.ColumnRenames, conf.OutputTableName)
+		if err != nil {
+			return nil, err
+		}
+		transformers = append(transformers, renameTransformer)
 	}
 
 	return transformers, nil

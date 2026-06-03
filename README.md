@@ -172,7 +172,41 @@ Available flags are:
 | fields-as-json   | bool    | false                 | If this flag is set to true, then the Fields of the influx measures being exported will be combined into a single JSONb column in Timescale |
 | fields-column    | string  | fields                | When `fields-as-json` is set, this column specifies the name of the JSON column for the fields |
 | multishard-int-float-cast | bool    | false                 | If a field is Int64 in one shard, and Float64 in another, with this flag it will be cast to Float64 despite possible data loss |
+| rename-columns             | string  |                       | Rename InfluxDB columns to match the target TimescaleDB columns. Format: `influxCol:tsCol,influxCol2:tsCol2` (e.g. `time:created_at,symbol:product_symbol`). Applies to tags, fields and the `time` column |
+| output-table               | string  |                       | Name of the target TimescaleDB table. Defaults to the InfluxDB measurement name. Only valid when migrating a single measurement |
 | quiet                      | bool    | false                 | If specified will suppress any log to STDOUT |
+
+### Migrating into an existing table with a different schema
+
+By default Outflux expects the target TimescaleDB table to have the same name as
+the InfluxDB measurement, and each column to have the same name as the
+corresponding influx tag/field (plus a `time` column). When you want to migrate
+into a pre-existing table whose name and/or columns differ, use the
+`--output-table` and `--rename-columns` flags.
+
+For example, to migrate the influx measurement `trade` into an existing
+TimescaleDB hypertable `trades` where `time` maps to `created_at` and `symbol`
+maps to `product_symbol`:
+
+```bash
+$ outflux migrate mydb trade \
+> --output-table=trades \
+> --rename-columns='time:created_at,symbol:product_symbol' \
+> --schema-strategy=ValidateOnly \
+> --multishard-int-float-cast \
+> --output-conn='dbname=tsdb user=test password=test'
+```
+
+Notes:
+* The remaining influx columns (`side`, `price`, `size`, ...) keep their names,
+  so they only need to exist on the target table.
+* Columns of a type Outflux can't model (PostgreSQL enums, domains and other
+  user-defined types — e.g. a `side` column declared as a `side_enum`) skip the
+  static type-compatibility check; the string value coming from InfluxDB is
+  validated by TimescaleDB during ingestion. An invalid enum label will be
+  rejected by the database.
+* If the same field is stored as both `integer` and `float` across shards (a
+  common case, e.g. `size`), add `--multishard-int-float-cast`.
 
 ### Examples
 

@@ -3,6 +3,7 @@ package flagparsers
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/spf13/pflag"
 	"github.com/timescale/outflux/internal/cli"
@@ -81,6 +82,15 @@ func FlagsToMigrateConfig(flags *pflag.FlagSet, args []string) (*cli.ConnectionC
 	rp, _ := flags.GetString(RetentionPolicyFlag)
 	intToFloat, _ := flags.GetBool(MultishardIntFloatCast)
 	chunkTimeInterval, _ := flags.GetString(ChunkTimeIntervalFlag)
+	renameColumnsRaw, _ := flags.GetString(RenameColumnsFlag)
+	columnRenames, err := parseColumnRenames(renameColumnsRaw)
+	if err != nil {
+		return nil, nil, err
+	}
+	outputTable, _ := flags.GetString(OutputTableFlag)
+	if outputTable != "" && len(args) > 2 {
+		return nil, nil, fmt.Errorf("the '%s' flag can only be used when migrating a single measurement", OutputTableFlag)
+	}
 	migrateArgs := &cli.MigrationConfig{
 		RetentionPolicy:                      rp,
 		OutputSchemaStrategy:                 strategy,
@@ -101,7 +111,45 @@ func FlagsToMigrateConfig(flags *pflag.FlagSet, args []string) (*cli.ConnectionC
 		FieldsCol:                            fieldsColumn,
 		OnConflictConvertIntToFloat:          intToFloat,
 		ChunkTimeInterval:                    chunkTimeInterval,
+		ColumnRenames:                        columnRenames,
+		OutputTableName:                      outputTable,
 	}
 
 	return connectionArgs, migrateArgs, nil
+}
+
+// parseColumnRenames parses a "src:dst,src2:dst2" formatted string into a map of
+// InfluxDB column name -> TimescaleDB column name. An empty input yields a nil map.
+func parseColumnRenames(raw string) (map[string]string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+
+	renames := make(map[string]string)
+	for _, pair := range strings.Split(raw, ",") {
+		pair = strings.TrimSpace(pair)
+		if pair == "" {
+			continue
+		}
+
+		parts := strings.SplitN(pair, ":", 2)
+		if len(parts) != 2 {
+			return nil, fmt.Errorf("invalid value for the '%s' flag: '%s' is not in 'influxColumn:timescaleColumn' format", RenameColumnsFlag, pair)
+		}
+
+		src := strings.TrimSpace(parts[0])
+		dst := strings.TrimSpace(parts[1])
+		if src == "" || dst == "" {
+			return nil, fmt.Errorf("invalid value for the '%s' flag: '%s' has an empty source or destination column", RenameColumnsFlag, pair)
+		}
+
+		if _, exists := renames[src]; exists {
+			return nil, fmt.Errorf("invalid value for the '%s' flag: column '%s' is renamed more than once", RenameColumnsFlag, src)
+		}
+
+		renames[src] = dst
+	}
+
+	return renames, nil
 }

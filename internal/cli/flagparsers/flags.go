@@ -31,6 +31,11 @@ const (
 	FieldsAsJSONFlag            = "fields-as-json"
 	FieldsColumnFlag            = "fields-column"
 	ChunkTimeIntervalFlag       = "chunk-time-interval"
+	// RenameColumnsFlag maps InfluxDB column names to TimescaleDB column names.
+	// Format: "influxName:tsName,influxName2:tsName2" (e.g. "time:created_at,symbol:product_symbol")
+	RenameColumnsFlag = "rename-columns"
+	// OutputTableFlag overrides the target table name (defaults to the influx measurement name).
+	OutputTableFlag = "output-table"
 	// InfluxDB can have different data types for the same field accross
 	// different shards. If a field is discovered with an Int64 and a Float64 type
 	// and this flag is TRUE it will allow the field to be converted to float,
@@ -58,4 +63,6 @@ const (
 	DefaultFieldsColumn            = "fields"
 	DefaultMultishardIntFloatCast  = false
 	DefaultChunkTimeInterval       = ""
+	DefaultRenameColumns           = ""
+	DefaultOutputTable             = ""
 )

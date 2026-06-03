@@ -27,4 +27,11 @@ type MigrationConfig struct {
 	FieldsCol                            string
 	OnConflictConvertIntToFloat          bool
 	ChunkTimeInterval                    string
+	// ColumnRenames maps an InfluxDB column name (tag, field or 'time') to the
+	// column name in the target TimescaleDB table (e.g. "symbol" -> "product_symbol").
+	ColumnRenames map[string]string
+	// OutputTableName overrides the name of the target TimescaleDB table. When
+	// empty the InfluxDB measurement name is used. Only valid when migrating a
+	// single measurement.
+	OutputTableName string
 }
